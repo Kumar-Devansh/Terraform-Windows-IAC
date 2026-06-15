@@ -1,204 +1,326 @@
-# 🚀 Terraform AWS EC2 Infrastructure Deployment
+# 🚀 AWS Windows EC2 Instance Provisioning using Terraform
 
-A production-style Infrastructure as Code (IaC) project that provisions a complete AWS networking environment and EC2 instance using Terraform.
+This project automates the creation of a Windows EC2 Instance on AWS using Terraform. It provisions the following resources:
 
-This project demonstrates how Terraform can automate the provisioning of cloud infrastructure in a clean, scalable, and reproducible way.
-
----
-
-# 📽️ Live Infrastructure Deployment Demo
-
-> This image demonstrates how Terraform provisions AWS infrastructure step-by-step.
-
-<img width="2816" height="1536" alt="Gemini_Generated_Image_p71hdmp71hdmp71h" src="https://github.com/user-attachments/assets/478b75a2-3c26-4c2d-b364-e35ea33d119f" />
-
-
+* AWS Key Pair
+* Security Group with required inbound/outbound rules
+* Windows EC2 Instance
+* Public IP Association
+* Custom Storage Configuration
 
 ---
 
-# 🏗️ Architecture Overview
+## 📋 Prerequisites
 
-The infrastructure created using Terraform includes the following AWS components:
+Before using this project, ensure you have:
 
-- Custom **VPC**
-- **Public Subnet**
-- **Internet Gateway**
-- **Route Table**
-- **Security Group**
-- **EC2 Instance**
+* AWS Account
+* AWS CLI Installed
+* Terraform Installed
+* Configured AWS Credentials
 
-Terraform provisions all these resources automatically using Infrastructure as Code.
+Verify installations:
 
----
-
-# ⚙️ Infrastructure Workflow
-
-The deployment process follows this workflow:
-
+```bash
+aws --version
+terraform --version
 ```
-Terraform Code
-      │
-      ▼
-AWS Provider Authentication
-      │
-      ▼
-Create VPC
-      │
-      ▼
-Create Public Subnet
-      │
-      ▼
-Attach Internet Gateway
-      │
-      ▼
-Configure Route Table
-      │
-      ▼
-Create Security Group
-      │
-      ▼
-Launch EC2 Instance
+
+Configure AWS credentials:
+
+```bash
+aws configure
+```
+
+Provide:
+
+```text
+AWS Access Key ID
+AWS Secret Access Key
+Default Region Name
+Default Output Format
 ```
 
 ---
 
-# 📂 Project Structure
+## 📂 Project Structure
 
-```
-terraform-aws-ec2-project
+```text
+Terraform-Complete-IAC/
 │
-├── provider.tf
+├── main.tf
 ├── variables.tf
-├── vpc.tf
-├── ec2.tf
 ├── outputs.tf
 ├── terraform.tfvars
+├── key-pair-for-window-instance.pub
 └── README.md
 ```
 
-### File Explanation
-
-**provider.tf**
-
-Configures the AWS provider and region for Terraform.
-
-**variables.tf**
-
-Contains reusable input variables for infrastructure configuration.
-
-**vpc.tf**
-
-Defines networking infrastructure including:
-- VPC
-- Subnet
-- Internet Gateway
-- Route Tables
-
-**ec2.tf**
-
-Creates the EC2 instance and attaches the security group.
-
-**outputs.tf**
-
-Displays important outputs such as instance public IP.
-
-**terraform.tfvars**
-
-Stores variable values used during deployment.
-
 ---
 
-# 🛠️ Technologies Used
+## 🔑 Key Pair Configuration
 
-- **Terraform**
-- **AWS EC2**
-- **AWS VPC**
-- **Infrastructure as Code (IaC)**
-- **GitHub**
+Terraform creates an AWS Key Pair using an existing public key file:
 
----
-
-# 🚀 Deployment Steps
-
-### 1️⃣ Clone the Repository
-
-```bash
-git clone https://github.com/yourusername/your-repo-name.git
-cd your-repo-name
+```hcl
+resource "aws_key_pair" "my_key" {
+  key_name   = "key-pair-for-window-instance-v2"
+  public_key = file("key-pair-for-window-instance.pub")
+}
 ```
 
-### 2️⃣ Initialize Terraform
+Generate SSH keys if not already available:
+
+### Windows (Git Bash)
+
+```bash
+ssh-keygen -t rsa -b 4096 -f key-pair-for-window-instance
+```
+
+This creates:
+
+```text
+key-pair-for-window-instance
+key-pair-for-window-instance.pub
+```
+
+---
+
+## 🔥 Security Group Rules
+
+The security group allows:
+
+| Port | Protocol | Purpose                |
+| ---- | -------- | ---------------------- |
+| 22   | TCP      | SSH                    |
+| 80   | TCP      | HTTP                   |
+| 443  | TCP      | HTTPS                  |
+| 5000 | TCP      | Flask Application      |
+| 8080 | TCP      | Custom Web Application |
+| 3389 | TCP      | Windows RDP Access     |
+
+Outbound traffic is fully allowed.
+
+---
+
+## 🖥️ EC2 Instance Configuration
+
+The project creates:
+
+* Windows EC2 Instance
+* Public IP Address
+* Custom Root Volume
+* Security Group Attachment
+* Key Pair Attachment
+
+Example:
+
+```hcl
+resource "aws_instance" "my_ec2_instance" {
+  instance_type = var.ec2_instance_type
+  ami           = var.ec2_ami_id
+}
+```
+
+---
+
+## ⚙️ Variables
+
+Example `terraform.tfvars`:
+
+```hcl
+env                             = "dev"
+ec2_instance_type               = "t3.medium"
+ec2_default_root_storage_size   = 30
+
+ec2_ami_id = "ami-xxxxxxxxxxxxxxxxx"
+```
+
+---
+
+## 🚀 Deployment Steps
+
+### 1. Initialize Terraform
 
 ```bash
 terraform init
 ```
 
-### 3️⃣ Preview Infrastructure Changes
+---
+
+### 2. Validate Configuration
+
+```bash
+terraform validate
+```
+
+---
+
+### 3. Preview Changes
 
 ```bash
 terraform plan
 ```
 
-### 4️⃣ Deploy Infrastructure
+---
+
+### 4. Deploy Infrastructure
 
 ```bash
 terraform apply
 ```
 
-Terraform will now provision the complete AWS infrastructure.
+Type:
+
+```text
+yes
+```
+
+when prompted.
 
 ---
 
-# 📊 Terraform Outputs
+## 📊 Verify Resources
 
-After successful deployment Terraform will output:
+List created resources:
 
-- EC2 Public IP
-- Instance ID
-- VPC ID
+```bash
+terraform state list
+```
 
----
+View outputs:
 
-# 🔐 Security
+```bash
+terraform output
+```
 
-The project uses a **Security Group** to allow:
+Check AWS Console:
 
-- SSH Access (Port 22)
-
-You can modify rules according to your requirements.
-
----
-
-# 💡 Key Learning Outcomes
-
-- Infrastructure as Code with Terraform
-- AWS networking fundamentals
-- Automating EC2 deployments
-- Modular Terraform configuration
-- Cloud infrastructure automation
+1. EC2 Dashboard
+2. Instances
+3. Verify the Windows Instance is running
 
 ---
 
-# 📌 Future Improvements
+## 🔐 Connect to Windows Instance
 
-Possible enhancements for this project:
+### Step 1: Get Administrator Password
 
-- Add **private subnet**
-- Deploy **Nginx on EC2**
-- Integrate **CI/CD pipeline**
-- Add **Terraform modules**
-- Use **remote backend (S3 + DynamoDB)**
+AWS Console → EC2 → Instance → Actions
+
+```text
+Security
+└── Get Windows Password
+```
+
+Upload your private key:
+
+```text
+key-pair-for-window-instance
+```
+
+Decrypt the password.
 
 ---
 
-# 👨‍💻 Author
+### Step 2: Open Remote Desktop
 
-**Kumar Devansh**
+Press:
 
-| DevOps & Cloud Enthusiast
+```text
+Windows + R
+```
+
+Run:
+
+```text
+mstsc
+```
+
+Enter:
+
+```text
+Public IP Address
+```
+
+Login using:
+
+```text
+Username: Administrator
+Password: <Decrypted Password>
+```
 
 ---
 
-# ⭐ Support
+## 🌐 Hosting Applications
 
-If you found this project useful, consider giving it a ⭐ on GitHub.
+Once connected through RDP:
+
+### IIS Hosting
+
+Install IIS:
+
+```powershell
+Install-WindowsFeature -name Web-Server -IncludeManagementTools
+```
+
+Website files can be placed inside:
+
+```text
+C:\inetpub\wwwroot
+```
+
+---
+
+### Flask Application Hosting
+
+Open PowerShell:
+
+```powershell
+pip install -r requirements.txt
+python app.py
+```
+
+Access:
+
+```text
+http://<Public-IP>:5000
+```
+
+---
+
+## 🧹 Destroy Infrastructure
+
+To remove all resources:
+
+```bash
+terraform destroy
+```
+
+Type:
+
+```text
+yes
+```
+
+when prompted.
+
+---
+
+## 📌 Notes
+
+* Ensure Security Group allows required ports.
+* Use a valid Windows AMI ID.
+* RDP requires Port 3389 to be open.
+* IIS content is hosted from `C:\inetpub\wwwroot`.
+* For production environments, restrict security group CIDR ranges instead of using `0.0.0.0/0`.
+
+---
+
+## 👨‍💻 Author
+
+**Devansh Kumar**
+
+Terraform | AWS | DevOps Engineer
+
+Automated provisioning of Windows EC2 infrastructure using Infrastructure as Code (IaC).
