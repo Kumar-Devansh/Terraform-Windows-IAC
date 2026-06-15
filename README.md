@@ -319,7 +319,7 @@ when prompted.
 
 ## 👨‍💻 Author
 
-**Devansh Kumar**
+**Kumar Devansh**
 
 Terraform | AWS | DevOps Engineer
 
